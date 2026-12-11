@@ -59,7 +59,7 @@ const seedData = async () => {
         phone: '+251911234571',
         address: '4 Kilo, Addis Ababa'
       }
-    ];
+    ] as const;
 
     // Insert users
     console.log('👥 Creating users...');
@@ -163,7 +163,7 @@ const seedData = async () => {
         status: 'Maintenance',
         rating: 4.4
       }
-    ];
+    ] as const;
 
     // Insert cars
     console.log('🚗 Creating cars...');

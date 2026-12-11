@@ -137,55 +137,61 @@ app.use('/api/*', (req, res) => {
 });
 
 // Global error handler
-app.use((error: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((error: any, req: express.Request, res: express.Response, next: express.NextFunction): void => {
   console.error('Global error handler:', error);
 
   // Handle different types of errors
   if (error.statusCode) {
-    return res.status(error.statusCode).json({
+    res.status(error.statusCode).json({
       success: false,
       message: error.message || 'An error occurred',
       ...(NODE_ENV === 'development' && { stack: error.stack })
     });
+    return;
   }
 
   // Handle validation errors
   if (error.name === 'ValidationError') {
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
       message: 'Validation failed',
       errors: error.errors
     });
+    return;
   }
 
   // Handle JWT errors
   if (error.name === 'JsonWebTokenError') {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: 'Invalid token'
     });
+    return;
   }
 
   if (error.name === 'TokenExpiredError') {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: 'Token expired'
     });
+    return;
   }
 
   // Handle database errors
   if (error.code === '23505') { // PostgreSQL unique violation
-    return res.status(409).json({
+    res.status(409).json({
       success: false,
       message: 'Duplicate entry found'
     });
+    return;
   }
 
   if (error.code === '23503') { // PostgreSQL foreign key violation
-    return res.status(400).json({
+    res.status(400).json({
       success: false,
       message: 'Referenced resource not found'
     });
+    return;
   }
 
   // Default error response

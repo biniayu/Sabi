@@ -174,8 +174,8 @@ export class UserService {
         throw new AppError('User not found', 404);
       }
 
-      const fields = [];
-      const values = [];
+      const fields: string[] = [];
+      const values: unknown[] = [];
       let valueIndex = 1;
 
       // Build dynamic update query
@@ -218,8 +218,8 @@ export class UserService {
         throw new AppError('User not found', 404);
       }
 
-      const fields = [];
-      const values = [];
+      const fields: string[] = [];
+      const values: unknown[] = [];
       let valueIndex = 1;
 
       // Build dynamic update query

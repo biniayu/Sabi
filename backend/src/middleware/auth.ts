@@ -3,7 +3,7 @@ import { AuthenticatedRequest, UserRole, AppError } from '../types';
 import { AuthUtils } from '../utils/auth';
 
 // Basic authentication middleware
-export const authenticate = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+export const authenticate = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
   try {
     const authHeader = req.headers.authorization;
     const token = AuthUtils.extractTokenFromHeader(authHeader);
@@ -18,13 +18,14 @@ export const authenticate = (req: AuthenticatedRequest, res: Response, next: Nex
     next();
   } catch (error) {
     if (error instanceof AppError) {
-      return res.status(error.statusCode).json({
+      res.status(error.statusCode).json({
         success: false,
         message: error.message
       });
+      return;
     }
 
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
       message: 'Authentication failed'
     });
@@ -33,19 +34,21 @@ export const authenticate = (req: AuthenticatedRequest, res: Response, next: Nex
 
 // Role-based authorization middleware
 export const authorize = (...roles: UserRole[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         message: 'Authentication required'
       });
+      return;
     }
 
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
+      res.status(403).json({
         success: false,
         message: 'Insufficient permissions'
       });
+      return;
     }
 
     next();
@@ -60,12 +63,13 @@ export const ownerOrAdmin = authorize('owner', 'admin');
 
 // Resource ownership check middleware
 export const checkResourceOwnership = (resourceKey: string = 'id') => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         message: 'Authentication required'
       });
+      return;
     }
 
     // Admin can access any resource
@@ -76,10 +80,11 @@ export const checkResourceOwnership = (resourceKey: string = 'id') => {
     const resourceUserId = req.params[resourceKey] || req.body.user_id;
     
     if (req.user.userId !== resourceUserId) {
-      return res.status(403).json({
+      res.status(403).json({
         success: false,
         message: 'Access denied. You can only access your own resources.'
       });
+      return;
     }
 
     next();
@@ -87,13 +92,14 @@ export const checkResourceOwnership = (resourceKey: string = 'id') => {
 };
 
 // Car ownership check middleware
-export const checkCarOwnership = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+export const checkCarOwnership = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
     if (!req.user) {
-      return res.status(401).json({
+      res.status(401).json({
         success: false,
         message: 'Authentication required'
       });
+      return;
     }
 
     // Admin can access any car
@@ -104,10 +110,11 @@ export const checkCarOwnership = async (req: AuthenticatedRequest, res: Response
     const carId = req.params.id || req.params.carId;
     
     if (!carId) {
-      return res.status(400).json({
+      res.status(400).json({
         success: false,
         message: 'Car ID required'
       });
+      return;
     }
 
     // This would typically check the database
@@ -118,7 +125,7 @@ export const checkCarOwnership = async (req: AuthenticatedRequest, res: Response
     
     next();
   } catch (error) {
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       message: 'Error checking car ownership'
     });
@@ -126,7 +133,7 @@ export const checkCarOwnership = async (req: AuthenticatedRequest, res: Response
 };
 
 // Optional authentication (for public endpoints that benefit from user context)
-export const optionalAuth = (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+export const optionalAuth = (req: AuthenticatedRequest, res: Response, next: NextFunction): void => {
   try {
     const authHeader = req.headers.authorization;
     const token = AuthUtils.extractTokenFromHeader(authHeader);
